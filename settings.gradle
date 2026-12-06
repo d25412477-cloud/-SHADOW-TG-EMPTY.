@@ -1,4 +1,4 @@
-pluginManagement {
+rootProject.name = 'SHADOW-TG'pluginManagement {
     // media3 (TMessagesProj_Modules/media, Telegram's fork) is an included build since 1.11.
     includeBuild('TMessagesProj_Modules/media/build-logic-settings')
 }
