@@ -58,7 +58,7 @@ public class StalktgPaymentsActivity extends BaseFragment {
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 8));
 
         TextView currency = text(context, "Основная валюта: украинская гривна (₴ UAH)",
-                14, false, Theme.key_windowBackgroundWhiteGrayText);
+                14, false, Theme.key_windowBackgroundWhiteGrayText2);
         content.addView(currency, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 14));
 
