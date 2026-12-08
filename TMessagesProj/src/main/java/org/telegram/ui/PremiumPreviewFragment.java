@@ -942,6 +942,46 @@ public class PremiumPreviewFragment extends BaseFragment implements Notification
             contentView.addView(buttonContainer, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM));
         }
 
+        // STALKTG local Premium demo. This is not a Telegram subscription.
+        if (type == FEATURES_PREMIUM && getUserConfig().isClientActivated()) {
+            LinearLayout stalktgPremiumDemoPanel = new LinearLayout(context);
+            stalktgPremiumDemoPanel.setOrientation(LinearLayout.VERTICAL);
+            stalktgPremiumDemoPanel.setGravity(Gravity.CENTER);
+            stalktgPremiumDemoPanel.setPadding(dp(12), dp(6), dp(12), dp(6));
+            stalktgPremiumDemoPanel.setBackground(Theme.createRoundRectDrawable(dp(14), Theme.getColor(Theme.key_windowBackgroundWhite)));
+
+            TextView stalktgPremiumDemoStatus = new TextView(context);
+            stalktgPremiumDemoStatus.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
+            stalktgPremiumDemoStatus.setGravity(Gravity.CENTER);
+            stalktgPremiumDemoStatus.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText));
+
+            TextView stalktgPremiumDemoButton = new TextView(context);
+            stalktgPremiumDemoButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+            stalktgPremiumDemoButton.setTypeface(AndroidUtilities.bold());
+            stalktgPremiumDemoButton.setGravity(Gravity.CENTER);
+            stalktgPremiumDemoButton.setTextColor(Theme.getColor(Theme.key_featuredStickers_buttonText));
+            stalktgPremiumDemoButton.setBackground(Theme.createRoundRectDrawable(dp(10), Theme.getColor(Theme.key_featuredStickers_addButton)));
+            stalktgPremiumDemoButton.setPadding(dp(16), dp(9), dp(16), dp(9));
+
+            android.content.SharedPreferences stalktgPremiumPrefs = context.getSharedPreferences("stalktg_premium_demo", Context.MODE_PRIVATE);
+            Runnable updateStalktgPremiumDemo = () -> {
+                boolean active = stalktgPremiumPrefs.getBoolean("active", false);
+                stalktgPremiumDemoStatus.setText(active ? "STALKTG Premium — тестовый режим включён" : "STALKTG Premium — тестовый режим");
+                stalktgPremiumDemoButton.setText(active ? "Тестовый Premium активирован" : "Активировать тестовый Premium");
+                stalktgPremiumDemoButton.setEnabled(!active);
+                stalktgPremiumDemoButton.setAlpha(active ? 0.65f : 1.0f);
+            };
+            updateStalktgPremiumDemo.run();
+            stalktgPremiumDemoButton.setOnClickListener(v -> {
+                stalktgPremiumPrefs.edit().putBoolean("active", true).apply();
+                updateStalktgPremiumDemo.run();
+                android.widget.Toast.makeText(context, "Тестовый Premium включён на этом устройстве", android.widget.Toast.LENGTH_SHORT).show();
+            });
+            stalktgPremiumDemoPanel.addView(stalktgPremiumDemoStatus, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 5));
+            stalktgPremiumDemoPanel.addView(stalktgPremiumDemoButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 40));
+            contentView.addView(stalktgPremiumDemoPanel, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.BOTTOM, 16, 0, 16, 72));
+        }
+
         fragmentView = contentView;
         actionBar.setBackground(null);
         actionBar.setCastShadows(false);
