@@ -443,7 +443,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                 AccountFrozenAlert.show(currentAccount);
                 return;
             }
-            new StarsOptionsSheet(context, resourceProvider).show();
+            presentFragment(new org.telegram.ui.StalktgStarsPurchaseActivity());
         });
         oneButtonsLayout.addView(buyButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.FILL));
 
@@ -460,10 +460,10 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         topupButton.setRound();
         SpannableStringBuilder ssb = new SpannableStringBuilder("x  ");
         ssb.setSpan(new ColoredImageSpan(R.drawable.mini_topup, ColoredImageSpan.ALIGN_CENTER), 0, 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        ssb.append(getString(R.string.StarsTopUp));
+        ssb.append("STALKTG Stars");
         topupButton.setText(ssb, false);
         topupButton.setOnClickListener(v -> {
-            new StarsOptionsSheet(context, resourceProvider).show();
+            presentFragment(new org.telegram.ui.StalktgStarsPurchaseActivity());
         });
         twoButtonsLayout.addView(topupButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 1, 0, 0, 8, 0));
 
@@ -493,42 +493,6 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         });
         balanceLayout.addView(giftButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 20, 8, 20, 0));
 
-        // STALKTG Payments entry. Free test-credit controls are intentionally removed.
-        LinearLayout stalktgPaymentsBox = new LinearLayout(getContext());
-        stalktgPaymentsBox.setOrientation(LinearLayout.VERTICAL);
-        stalktgPaymentsBox.setPadding(dp(14), dp(12), dp(14), dp(12));
-        stalktgPaymentsBox.setBackground(Theme.createRoundRectDrawable(dp(12),
-                Theme.getColor(Theme.key_windowBackgroundGray, resourceProvider)));
-
-        TextView stalktgPaymentsTitle = new TextView(getContext());
-        stalktgPaymentsTitle.setText("STALKTG Payments");
-        stalktgPaymentsTitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
-        stalktgPaymentsTitle.setTypeface(AndroidUtilities.bold());
-        ThemeBind.textColor(stalktgPaymentsTitle, Theme.key_windowBackgroundWhiteBlackText, resourceProvider);
-        stalktgPaymentsBox.addView(stalktgPaymentsTitle,
-                LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-
-        TextView stalktgPaymentsDescription = new TextView(getContext());
-        stalktgPaymentsDescription.setText("Stars • Premium • Gifts  |  Валюта: ₴ UAH");
-        stalktgPaymentsDescription.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 13);
-        stalktgPaymentsDescription.setPadding(0, dp(5), 0, dp(9));
-        ThemeBind.textColor(stalktgPaymentsDescription, Theme.key_windowBackgroundWhiteGrayText2, resourceProvider);
-        stalktgPaymentsBox.addView(stalktgPaymentsDescription,
-                LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-
-        TextView stalktgPaymentsOpen = new TextView(getContext());
-        stalktgPaymentsOpen.setText("Открыть STALKTG Payments  ›");
-        stalktgPaymentsOpen.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-        stalktgPaymentsOpen.setPadding(0, dp(7), 0, dp(3));
-        ThemeBind.textColor(stalktgPaymentsOpen, Theme.key_windowBackgroundWhiteBlueText, resourceProvider);
-        stalktgPaymentsOpen.setOnClickListener(v -> presentFragment(new org.telegram.ui.StalktgPaymentsActivity()));
-        stalktgPaymentsBox.addView(stalktgPaymentsOpen,
-                LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-
-        balanceLayout.addView(stalktgPaymentsBox,
-                LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT,
-                        Gravity.CENTER, 16, 12, 16, 0));
-
         updateBalance();
 
         if (adapter != null) {
@@ -550,7 +514,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         sb.append(formatStarsAmount(s.getBalance(), 0.66f, ' '));
         starBalanceTextView.setText(sb);
 
-        buyButton.setText(LocaleController.getString(s.getBalance().amount > 0 ? R.string.StarsBuyMore : R.string.StarsBuy), true);
+        buyButton.setText("Купить STALKTG Stars", true);
 
         final TLRPC.TL_payments_starsRevenueStats stats = BotStarsController.getInstance(currentAccount).getStarsRevenueStats(getUserConfig().getClientUserId());
         updateButtonsLayouts(stats != null && stats.status != null && stats.status.overall_revenue.positive(), true);
