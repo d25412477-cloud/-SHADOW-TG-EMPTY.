@@ -44,7 +44,9 @@ public class StalktgPaymentsActivity extends BaseFragment {
         scrollView.setFillViewport(true);
         scrollView.setClipToPadding(false);
         root.addView(scrollView, LayoutHelper.createFrame(
-                LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP));
+                LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP, 0, 56, 0, 0));
+        root.addView(actionBar, LayoutHelper.createFrame(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
 
         content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
