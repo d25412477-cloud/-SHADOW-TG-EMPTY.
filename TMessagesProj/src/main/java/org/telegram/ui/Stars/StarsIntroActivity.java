@@ -86,6 +86,7 @@ import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
 import org.telegram.messenger.SvgHelper;
 import org.telegram.messenger.UserConfig;
+import org.telegram.messenger.stars.StarsDemoWallet;
 import org.telegram.messenger.UserObject;
 import org.telegram.messenger.Utilities;
 import org.telegram.messenger.WebFile;
@@ -212,6 +213,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
     private LinearLayout twoButtonsLayout;
     private ButtonWithCounterView topupButton;
     private ButtonWithCounterView giftButton;
+    private TextView stalktgDemoStarsBalanceView;
 
     public StarsIntroActivity() {
         setWhiteBackground(true);
@@ -490,6 +492,61 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
             GiftRecipientSheet.openStars(BirthdayController.getInstance(currentAccount).getState());
         });
         balanceLayout.addView(giftButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 20, 8, 20, 0));
+
+        // STALKTG local demo balance. This is deliberately separate from Telegram's real Stars.
+        StarsDemoWallet demoWallet = new StarsDemoWallet(getContext());
+        LinearLayout demoStarsBox = new LinearLayout(getContext());
+        demoStarsBox.setOrientation(LinearLayout.VERTICAL);
+        demoStarsBox.setPadding(dp(14), dp(10), dp(14), dp(10));
+        demoStarsBox.setBackground(Theme.createRoundRectDrawable(dp(12), Theme.getColor(Theme.key_windowBackgroundGray, resourceProvider)));
+
+        TextView demoStarsTitle = new TextView(getContext());
+        demoStarsTitle.setText("STALKTG Stars — тестовый режим");
+        demoStarsTitle.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+        demoStarsTitle.setTypeface(AndroidUtilities.bold());
+        ThemeBind.textColor(demoStarsTitle, Theme.key_windowBackgroundWhiteBlackText, resourceProvider);
+        demoStarsBox.addView(demoStarsTitle, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        stalktgDemoStarsBalanceView = new TextView(getContext());
+        stalktgDemoStarsBalanceView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 16);
+        stalktgDemoStarsBalanceView.setPadding(0, dp(5), 0, dp(5));
+        ThemeBind.textColor(stalktgDemoStarsBalanceView, Theme.key_windowBackgroundWhiteBlackText, resourceProvider);
+        demoStarsBox.addView(stalktgDemoStarsBalanceView, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        TextView demoStarsAddButton = new TextView(getContext());
+        demoStarsAddButton.setText("＋ Добавить 100 тестовых Stars");
+        demoStarsAddButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+        demoStarsAddButton.setPadding(0, dp(8), 0, dp(8));
+        ThemeBind.textColor(demoStarsAddButton, Theme.key_windowBackgroundWhiteBlueText, resourceProvider);
+        demoStarsAddButton.setOnClickListener(v -> {
+            if (demoWallet.addDemoStars(100)) {
+                stalktgDemoStarsBalanceView.setText("Тестовый баланс: " + demoWallet.getBalance() + " Stars");
+            }
+        });
+        demoStarsBox.addView(demoStarsAddButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        TextView demoStarsSpendButton = new TextView(getContext());
+        demoStarsSpendButton.setText("− Потратить 10 тестовых Stars");
+        demoStarsSpendButton.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+        demoStarsSpendButton.setPadding(0, dp(4), 0, dp(4));
+        ThemeBind.textColor(demoStarsSpendButton, Theme.key_windowBackgroundWhiteBlueText, resourceProvider);
+        demoStarsSpendButton.setOnClickListener(v -> {
+            if (demoWallet.spendDemoStars(10)) {
+                stalktgDemoStarsBalanceView.setText("Тестовый баланс: " + demoWallet.getBalance() + " Stars");
+            } else {
+                stalktgDemoStarsBalanceView.setText("Недостаточно тестовых Stars — баланс: " + demoWallet.getBalance());
+            }
+        });
+        demoStarsBox.addView(demoStarsSpendButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        TextView demoStarsNotice = new TextView(getContext());
+        demoStarsNotice.setText("Только для проверки интерфейса. Не деньги, не покупка и не официальный баланс Telegram.");
+        demoStarsNotice.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 11);
+        ThemeBind.textColor(demoStarsNotice, Theme.key_windowBackgroundWhiteGrayText2, resourceProvider);
+        demoStarsBox.addView(demoStarsNotice, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        stalktgDemoStarsBalanceView.setText("Тестовый баланс: " + demoWallet.getBalance() + " Stars");
+        balanceLayout.addView(demoStarsBox, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER, 16, 12, 16, 0));
 
         updateBalance();
 
