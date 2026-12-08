@@ -25,7 +25,7 @@ import org.telegram.ui.Components.LayoutHelper;
  */
 public class StalktgStarsPurchaseActivity extends BaseFragment {
     private static final int[] PACKAGES = {50, 100, 250, 500, 1000};
-    private final TextView[] packageViews = new TextView[PACKAGES.length];
+    private final LinearLayout[] packageViews = new LinearLayout[PACKAGES.length];
     private int selectedPackage = 1;
 
     @Override
