@@ -46,6 +46,33 @@ jobs:
           "$SDKMANAGER" "cmake;3.22.1"
           "$SDKMANAGER" "ndk;27.2.12479018"
 
+      - name: Configure Telegram API credentials
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          api_id = os.environ.get("TG_API_ID", "").strip()
+          api_hash = os.environ.get("TG_API_HASH", "").strip()
+          if not api_id.isdigit():
+              raise SystemExit("TG_API_ID is missing or is not numeric")
+          if not re.fullmatch(r"[0-9a-fA-F]{32}", api_hash):
+              raise SystemExit("TG_API_HASH is missing or has an invalid format")
+
+          path = Path("TMessagesProj/src/main/java/org/telegram/messenger/BuildVars.java")
+          source = path.read_text(encoding="utf-8")
+          source, id_count = re.subn(r"public static int APP_ID = [0-9]+;", f"public static int APP_ID = {api_id};", source, count=1)
+          source, hash_count = re.subn(r'public static String APP_HASH = "[^"]*";', f'public static String APP_HASH = "{api_hash}";', source, count=1)
+          if id_count != 1 or hash_count != 1:
+              raise SystemExit("Could not safely update BuildVars.java")
+          path.write_text(source, encoding="utf-8")
+          print("Telegram API credentials configured.")
+          PY
+
       - name: Build APK
         run: |
           chmod +x gradlew
