@@ -106,7 +106,7 @@ public class StalktgStarsPurchaseActivity extends BaseFragment {
             row.addView(price, LayoutHelper.createLinear(
                     LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT));
 
-            row.setBackground(AndroidUtilities.getSelectorDrawable(Color.rgb(245, 248, 250), false));
+            row.setBackgroundColor(Color.WHITE);
             row.setOnClickListener(v -> showCheckoutNotice(index));
             list.addView(row, LayoutHelper.createLinear(
                     LayoutHelper.MATCH_PARENT, 62));
