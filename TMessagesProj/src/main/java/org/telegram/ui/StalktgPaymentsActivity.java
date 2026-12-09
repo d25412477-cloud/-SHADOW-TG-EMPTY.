@@ -87,9 +87,7 @@ public class StalktgPaymentsActivity extends BaseFragment {
     private void addSectionTabs(Context context) {
         tabs = new LinearLayout(context);
         tabs.setOrientation(LinearLayout.HORIZONTAL);
-        tabs.setPadding(dp(4), dp(4), dp(4), dp(4));
-        tabs.setBackground(Theme.createRoundRectDrawable(dp(12),
-                Theme.getColor(Theme.key_windowBackgroundWhite)));
+        tabs.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
         content.addView(tabs, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, 48, 0, 0, 0, 16));
         updateTabs(context);
@@ -99,19 +97,34 @@ public class StalktgPaymentsActivity extends BaseFragment {
         tabs.removeAllViews();
         for (int i = 0; i < sectionNames.length; i++) {
             final int index = i;
-            TextView tab = text(context, sectionNames[i], 14, true,
-                    i == selectedSection ? Theme.key_windowBackgroundWhiteBlueText
-                            : Theme.key_windowBackgroundWhiteGrayText);
-            tab.setGravity(Gravity.CENTER);
-            tab.setBackground(Theme.createRoundRectDrawable(dp(9),
-                    Theme.getColor(i == selectedSection ? Theme.key_windowBackgroundGray
-                            : Theme.key_windowBackgroundWhite)));
-            tab.setOnClickListener(v -> {
+            LinearLayout tabContainer = new LinearLayout(context);
+            tabContainer.setOrientation(LinearLayout.VERTICAL);
+            tabContainer.setGravity(Gravity.CENTER_HORIZONTAL);
+            tabContainer.setOnClickListener(v -> {
                 selectedSection = index;
                 updateTabs(context);
                 renderSection(context);
             });
-            tabs.addView(tab, new LinearLayout.LayoutParams(0, dp(40), 1));
+
+            TextView tab = text(context, sectionNames[i], 14, i == selectedSection,
+                    i == selectedSection ? Theme.key_windowBackgroundWhiteBlueText
+                            : Theme.key_windowBackgroundWhiteGrayText);
+            tab.setGravity(Gravity.CENTER);
+            tabContainer.addView(tab, new LinearLayout.LayoutParams(
+                    LayoutHelper.MATCH_PARENT, 0, 1));
+
+            View indicator = new View(context);
+            if (i == selectedSection) {
+                indicator.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText));
+            }
+            LinearLayout.LayoutParams indicatorParams = new LinearLayout.LayoutParams(
+                    LayoutHelper.MATCH_PARENT, dp(2));
+            indicatorParams.leftMargin = dp(14);
+            indicatorParams.rightMargin = dp(14);
+            tabContainer.addView(indicator, indicatorParams);
+
+            tabs.addView(tabContainer, new LinearLayout.LayoutParams(0,
+                    LayoutHelper.MATCH_PARENT, 1));
         }
     }
 
