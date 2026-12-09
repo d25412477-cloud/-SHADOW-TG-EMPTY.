@@ -26,7 +26,7 @@ import org.telegram.ui.Components.LayoutHelper;
 public class StalktgStarsPurchaseActivity extends BaseFragment {
     private static final int[] PACKAGES = {50, 100, 250, 500, 1000};
     // Indicative UAH prices for UI testing only; no payment is processed.
-    private static final int[] PACKAGE_PRICES_UAH = {25, 45, 99, 179, 329};
+    private static final int[] PACKAGE_PRICES_UAH = {50, 100, 250, 500, 1000};
     private final LinearLayout[] packageViews = new LinearLayout[PACKAGES.length];
     private int selectedPackage = 1;
 
