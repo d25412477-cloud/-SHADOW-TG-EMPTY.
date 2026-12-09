@@ -209,7 +209,7 @@ public class StalktgStarsPurchaseActivity extends BaseFragment {
     }
 
     private String formatPrice(int amount) {
-        return String.format(java.util.Locale.US, "%,d,00 ₴", amount).replace(',', ' ');
+        return String.format(java.util.Locale.US, "%,d", amount).replace(',', ' ') + ",00 ₴";
     }
 
     private void refreshPackages() {
