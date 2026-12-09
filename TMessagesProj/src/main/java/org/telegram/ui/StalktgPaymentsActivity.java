@@ -12,25 +12,50 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.BillingController;
+import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.R;
+import org.telegram.tgnet.tl.TL_stars;
 import org.telegram.ui.ActionBar.ActionBar;
 import org.telegram.ui.ActionBar.BaseFragment;
 import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
+import org.telegram.ui.Stars.StarsController;
+
+import java.util.ArrayList;
 
 /**
- * StalkerGram's own catalogue prototype.
- * Test-only checkout: no real payment provider or money movement.
+ * StalkerGram catalogue preview.
+ * Star amounts and displayed prices are read from Telegram's live Stars catalogue.
+ * The button below is test-only and does not purchase official Telegram Stars.
  */
-public class StalktgPaymentsActivity extends BaseFragment {
+public class StalktgPaymentsActivity extends BaseFragment implements NotificationCenter.NotificationCenterDelegate {
     private LinearLayout content;
     private LinearLayout tabs;
     private TextView balanceView;
     private int selectedSection = 0;
     private long demoStarsBalance = 0;
     private final String[] sectionNames = {"Stars", "Premium", "Gifts"};
-    private final int[] starAmounts = {50, 100, 250, 500, 1000};
-    private final int[] starPrices = {50, 100, 250, 500, 1000};
+
+    @Override
+    public boolean onFragmentCreate() {
+        NotificationCenter.getInstance(currentAccount).addWeakObserver(this, NotificationCenter.starOptionsLoaded);
+        StarsController.getInstance(currentAccount).getOptions();
+        return super.onFragmentCreate();
+    }
+
+    @Override
+    public void onFragmentDestroy() {
+        NotificationCenter.getInstance(currentAccount).removeObserver(this, NotificationCenter.starOptionsLoaded);
+        super.onFragmentDestroy();
+    }
+
+    @Override
+    public void didReceivedNotification(int id, int account, Object... args) {
+        if (id == NotificationCenter.starOptionsLoaded && selectedSection == 0 && content != null) {
+            renderSection(getContext());
+        }
+    }
 
     @Override
     public View createView(Context context) {
@@ -80,7 +105,7 @@ public class StalktgPaymentsActivity extends BaseFragment {
         panel.addView(balanceView, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 5, 0, 2));
 
-        TextView note = text(context, "Демонстрационные внутренние Stars · не Telegram Stars",
+        TextView note = text(context, "Демонстрационный баланс · не баланс Telegram",
                 13, false, Theme.key_windowBackgroundWhiteGrayText2);
         panel.addView(note, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
@@ -123,7 +148,7 @@ public class StalktgPaymentsActivity extends BaseFragment {
                 indicator.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText));
             }
             LinearLayout.LayoutParams indicatorParams = new LinearLayout.LayoutParams(
-                    LayoutHelper.MATCH_PARENT, dp(2));
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(2));
             indicatorParams.leftMargin = dp(14);
             indicatorParams.rightMargin = dp(14);
             tabContainer.addView(indicator, indicatorParams);
@@ -134,25 +159,22 @@ public class StalktgPaymentsActivity extends BaseFragment {
     }
 
     private void renderSection(Context context) {
+        if (context == null || content == null) return;
         while (content.getChildCount() > 2) {
             content.removeViewAt(2);
         }
 
         String title;
         String description;
-        String[] items;
         if (selectedSection == 0) {
             title = "Пакеты Stars";
-            description = "Внутренние Stars StalkerGram. Они не являются официальными Telegram Stars.";
-            items = new String[]{"50 Stars", "100 Stars", "250 Stars", "500 Stars", "1000 Stars"};
+            description = "Количество и цены загружаются из оригинального каталога Telegram.";
         } else if (selectedSection == 1) {
-            title = "Premium StalkerGram";
-            description = "Отдельные возможности внутри StalkerGram. Не активирует Telegram Premium.";
-            items = new String[]{"1 месяц", "3 месяца", "6 месяцев", "12 месяцев"};
+            title = "Premium";
+            description = "Оригинальные варианты Telegram Premium остаются в официальном окне Telegram.";
         } else {
             title = "Подарки";
-            description = "Каталог подарков StalkerGram. Покупка пока отключена в тестовой версии.";
-            items = new String[]{"Обычные подарки", "Редкие подарки", "Особые подарки"};
+            description = "Оригинальный каталог и отправка подарков остаются в Telegram.";
         }
 
         TextView heading = text(context, title, 20, true,
@@ -165,16 +187,31 @@ public class StalktgPaymentsActivity extends BaseFragment {
         content.addView(subtitle, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 14));
 
-        for (int i = 0; i < items.length; i++) {
-            if (selectedSection == 0) {
-                addCatalogueRow(context, items[i], starPrices[i] + " ₴", i);
+        if (selectedSection == 0) {
+            ArrayList<TL_stars.TL_starsTopupOption> options =
+                    StarsController.getInstance(currentAccount).getOptions();
+            if (options == null || options.isEmpty()) {
+                TextView loading = text(context, "Загружаем оригинальные пакеты и цены…",
+                        14, false, Theme.key_windowBackgroundWhiteGrayText);
+                content.addView(loading, LayoutHelper.createLinear(
+                        LayoutHelper.MATCH_PARENT, 56));
             } else {
-                addCatalogueRow(context, items[i], "Скоро", -1);
+                for (TL_stars.TL_starsTopupOption option : options) {
+                    String amount = option.stars + " Stars";
+                    String price = option.loadingStorePrice ? "Загрузка цены…"
+                            : BillingController.getInstance().formatCurrency(option.amount, option.currency);
+                    addCatalogueRow(context, amount, price, option);
+                }
             }
+        } else {
+            TextView info = text(context, "Откройте оригинальный раздел Telegram, чтобы увидеть доступные варианты.",
+                    14, false, Theme.key_windowBackgroundWhiteGrayText);
+            content.addView(info, LayoutHelper.createLinear(
+                    LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 12));
         }
 
         TextView status = text(context,
-                "ТЕСТОВЫЙ РЕЖИМ\nКнопка покупки только имитирует подтверждение. Деньги не списываются, банковские данные не вводятся.",
+                "ТЕСТОВЫЙ РЕЖИМ\nКнопка в этом макете только показывает тестовое подтверждение. Реальная покупка официальных Stars здесь не выполняется.",
                 12, true, Theme.key_windowBackgroundWhiteGrayText);
         LinearLayout statusPanel = panel(context);
         statusPanel.addView(status, LayoutHelper.createLinear(
@@ -183,7 +220,8 @@ public class StalktgPaymentsActivity extends BaseFragment {
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 8, 0, 0));
     }
 
-    private void addCatalogueRow(Context context, String name, String priceText, int starIndex) {
+    private void addCatalogueRow(Context context, String name, String priceText,
+                                 TL_stars.TL_starsTopupOption option) {
         LinearLayout row = panel(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -198,26 +236,23 @@ public class StalktgPaymentsActivity extends BaseFragment {
         row.addView(price, LayoutHelper.createLinear(
                 LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT));
 
-        if (starIndex >= 0) {
-            TextView buy = text(context, "Купить", 13, true,
-                    Theme.key_windowBackgroundWhiteBlueText);
-            buy.setGravity(Gravity.CENTER);
-            buy.setPadding(dp(12), 0, dp(4), 0);
-            buy.setOnClickListener(v -> showTestCheckout(context, starIndex));
-            row.addView(buy, LayoutHelper.createLinear(
-                    LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT));
-        }
+        TextView buy = text(context, "Купить", 13, true,
+                Theme.key_windowBackgroundWhiteBlueText);
+        buy.setGravity(Gravity.CENTER);
+        buy.setPadding(dp(12), 0, dp(4), 0);
+        buy.setOnClickListener(v -> showTestCheckout(context, option.stars, priceText));
+        row.addView(buy, LayoutHelper.createLinear(
+                LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT));
 
         content.addView(row, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 8));
     }
 
-    private void showTestCheckout(Context context, int index) {
-        int amount = starAmounts[index];
-        int price = starPrices[index];
+    private void showTestCheckout(Context context, long amount, String price) {
         new AlertDialog.Builder(context)
                 .setTitle("Заказ StalkerGram · TEST")
-                .setMessage("Пакет: " + amount + " Stars\nСумма: " + price + " ₴\n\nЭто тестовая покупка. Реального списания денег не будет. Официальные Telegram Stars не начисляются.")
+                .setMessage("Пакет: " + amount + " Stars\nЦена из каталога Telegram: " + price
+                        + "\n\nЭто только тестовый макет. Деньги не списываются, официальные Telegram Stars не начисляются.")
                 .setNegativeButton("Отмена", null)
                 .setPositiveButton("Имитировать оплату", (dialog, which) -> {
                     demoStarsBalance += amount;
@@ -226,7 +261,7 @@ public class StalktgPaymentsActivity extends BaseFragment {
                     }
                     new AlertDialog.Builder(context)
                             .setTitle("Тест пройден")
-                            .setMessage("Заказ #" + amount + "-" + price + " подтверждён только в демонстрации. Деньги не списывались.")
+                            .setMessage("Тестовый сценарий подтверждён. Реального платежа и начисления Telegram Stars не было.")
                             .setPositiveButton("Готово", null)
                             .show();
                 })
