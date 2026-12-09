@@ -444,7 +444,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                 AccountFrozenAlert.show(currentAccount);
                 return;
             }
-            new StarsOptionsSheet(context, resourceProvider).show();
+            presentFragment(new StalktgPaymentsActivity());
         });
         oneButtonsLayout.addView(buyButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.FILL));
 
@@ -464,7 +464,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         ssb.append(getString(R.string.StarsTopUp));
         topupButton.setText(ssb, false);
         topupButton.setOnClickListener(v -> {
-            new StarsOptionsSheet(context, resourceProvider).show();
+            presentFragment(new StalktgPaymentsActivity());
         });
         twoButtonsLayout.addView(topupButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 1, 0, 0, 8, 0));
 
@@ -489,8 +489,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         sb2.append(LocaleController.getString(R.string.TelegramStarsGift));
         giftButton.setText(sb2, false);
         giftButton.setOnClickListener(v -> {
-            StarsController.getInstance(currentAccount).getGiftOptions();
-            GiftRecipientSheet.openStars(BirthdayController.getInstance(currentAccount).getState());
+            presentFragment(new StalktgPaymentsActivity());
         });
         balanceLayout.addView(giftButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 20, 8, 20, 0));
 
