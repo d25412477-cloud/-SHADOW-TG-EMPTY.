@@ -25,6 +25,8 @@ import org.telegram.ui.Components.LayoutHelper;
  */
 public class StalktgStarsPurchaseActivity extends BaseFragment {
     private static final int[] PACKAGES = {50, 100, 250, 500, 1000};
+    // Indicative UAH prices for UI testing only; no payment is processed.
+    private static final int[] PACKAGE_PRICES_UAH = {25, 45, 99, 179, 329};
     private final LinearLayout[] packageViews = new LinearLayout[PACKAGES.length];
     private int selectedPackage = 1;
 
@@ -86,7 +88,7 @@ public class StalktgStarsPurchaseActivity extends BaseFragment {
                     Theme.key_windowBackgroundWhiteBlackText);
             row.addView(amount, new LinearLayout.LayoutParams(0, LayoutHelper.WRAP_CONTENT, 1));
 
-            TextView price = text(context, "— ₴", 15, true,
+            TextView price = text(context, PACKAGE_PRICES_UAH[i] + " ₴", 15, true,
                     Theme.key_windowBackgroundWhiteGrayText);
             row.addView(price, new LinearLayout.LayoutParams(
                     LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT));
@@ -101,13 +103,13 @@ public class StalktgStarsPurchaseActivity extends BaseFragment {
         }
         refreshPackages();
 
-        TextView currency = text(context, "Цены будут указаны в украинской гривне (₴ UAH).",
+        TextView currency = text(context, "Ориентировочные тестовые цены в украинской гривне (₴ UAH).",
                 13, false, Theme.key_windowBackgroundWhiteGrayText);
         content.addView(currency, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 2, 13, 2, 0));
 
         TextView disclaimer = text(context,
-                "STALKTG Stars — внутренняя валюта приложения, отдельно от официальных Telegram Stars.",
+                "STALKTG Stars — внутренняя валюта приложения, отдельно от официальных Telegram Stars.\n\nТестовые цены: оплата не проводится, звёзды не зачисляются.",
                 12, false, Theme.key_windowBackgroundWhiteGrayText);
         content.addView(disclaimer, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 2, 8, 2, 0));
@@ -122,7 +124,7 @@ public class StalktgStarsPurchaseActivity extends BaseFragment {
             new AlertDialog.Builder(getParentActivity())
                     .setTitle("Покупка Stars")
                     .setMessage("Выбрано: " + PACKAGES[selectedPackage] + " STALKTG Stars.\n\n"
-                            + "Оплата пока находится в тестовом режиме. Деньги не списываются, "
+                            + "Оплата пока находится в тестовом режиме. Это демонстрационные цены: деньги не списываются, "
                             + "звёзды на баланс не зачисляются.")
                     .setPositiveButton("Понятно", null)
                     .show();
