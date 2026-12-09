@@ -808,6 +808,45 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         return super.getHeader(context);
     }
 
+    private View createStalktgStorePromoView(Context context) {
+        LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setPadding(dp(18), dp(16), dp(18), dp(16));
+        card.setBackground(Theme.createRoundRectDrawable(dp(16), 0xFF1B1B18));
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setOnClickListener(v -> presentFragment(new StalktgPaymentsActivity()));
+
+        TextView title = new TextView(context);
+        title.setText("☢  Магазин StalkerGram");
+        title.setTextColor(0xFFFFFFFF);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 18);
+        title.setTypeface(AndroidUtilities.bold());
+        card.addView(title, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        TextView description = new TextView(context);
+        description.setText("Откройте отдельный каталог Stars, Premium и Gifts в стиле S.T.A.L.K.E.R.");
+        description.setTextColor(0xFFE0DED2);
+        description.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+        description.setPadding(0, dp(8), 0, dp(14));
+        card.addView(description, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        TextView action = new TextView(context);
+        action.setText("🛒  ОТКРЫТЬ МАГАЗИН  ›");
+        action.setTextColor(0xFFFFE34D);
+        action.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 15);
+        action.setTypeface(AndroidUtilities.bold());
+        action.setGravity(Gravity.CENTER);
+        action.setPadding(dp(12), dp(12), dp(12), dp(12));
+        action.setBackground(Theme.createRoundRectDrawable(dp(12), 0xFF302B12));
+        card.addView(action, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        return card;
+    }
+
     private UniversalAdapter adapter;
     @Override
     protected RecyclerView.Adapter<?> createAdapter() {
@@ -856,6 +895,9 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
             items.add(AffiliateProgramFragment.ColorfulTextCell.Factory.as(BUTTON_AFFILIATE, getThemedColor(Theme.key_color_green), R.drawable.filled_earn_stars, applyNewSpan(getString(R.string.UserAffiliateProgramRowTitle)), getString(R.string.UserAffiliateProgramRowText)));
             items.add(UItem.asShadow(null));
         }
+
+        items.add(UItem.asFullyCustom(createStalktgStorePromoView(getContext())));
+        items.add(UItem.asShadow(null));
 
         if (c.hasSubscriptions()) {
             items.add(UItem.asHeader(getString(R.string.StarMySubscriptions)));
