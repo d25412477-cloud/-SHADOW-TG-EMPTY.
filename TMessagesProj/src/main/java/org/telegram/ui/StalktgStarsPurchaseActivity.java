@@ -123,7 +123,8 @@ public class StalktgStarsPurchaseActivity extends BaseFragment {
             if (getParentActivity() == null) return;
             new AlertDialog.Builder(getParentActivity())
                     .setTitle("Покупка Stars")
-                    .setMessage("Выбрано: " + PACKAGES[selectedPackage] + " STALKTG Stars.\n\n"
+                    .setMessage("Выбрано: " + PACKAGES[selectedPackage] + " STALKTG Stars.\n"
+                            + "Цена: " + PACKAGE_PRICES_UAH[selectedPackage] + " ₴.\n\n"
                             + "Оплата пока находится в тестовом режиме. Это демонстрационные цены: деньги не списываются, "
                             + "звёзды на баланс не зачисляются.")
                     .setPositiveButton("Понятно", null)
