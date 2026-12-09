@@ -8,7 +8,17 @@ Status: **development blueprint only**. Currency: Ukrainian hryvnia (UAH), store
 - **Premium** — a future STALKTG subscription. The current local Premium demo is not a paid subscription and does not grant official Telegram Premium.
 - **Gifts** — STALKTG catalogue items. Delivery must happen only after a server-confirmed order.
 
-Prices must be loaded from the trusted server catalogue. The Android client must never decide the price or mark an order as paid.
+Initial STALKTG Stars catalogue (development values, UAH):
+
+| Package | Price |
+|---:|---:|
+| 50 Stars | 50 ₴ |
+| 100 Stars | 100 ₴ |
+| 250 Stars | 250 ₴ |
+| 500 Stars | 500 ₴ |
+| 1 000 Stars | 1 000 ₴ |
+
+The matching database seed is payments/catalog.seed.sql. Amounts are stored in integer kopiykas (50 ₴ = 5,000 kopiykas). Prices must be loaded from the trusted server catalogue. The Android client must never decide the price or mark an order as paid.
 
 ## Order lifecycle
 
@@ -40,4 +50,4 @@ Every user endpoint requires a server-verified session. Never accept a Telegram 
 4. Test with the provider's sandbox first. Do not collect or store card data.
 5. Obtain the required legal/accounting review before accepting real money.
 
-No provider is connected, no live payment can be made, and no real-money balance is created by this foundation.
+No provider is connected, no live payment can be made, and no real-money balance is created by this foundation. The original Telegram StarsOptionsSheet still calls Telegram's own StarsController.buy(...); it must not be treated as a purchase of STALKTG credits. A separate STALKTG checkout entry point, visually matched to the native sheet, must be implemented before internal UAH purchases can be offered. Keep official Telegram Stars and STALKTG credits as separate balances and products.
