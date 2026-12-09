@@ -444,7 +444,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
                 AccountFrozenAlert.show(currentAccount);
                 return;
             }
-            presentFragment(new StalktgPaymentsActivity());
+            new StarsOptionsSheet(context, resourceProvider).show();
         });
         oneButtonsLayout.addView(buyButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.FILL));
 
@@ -464,7 +464,7 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         ssb.append(getString(R.string.StarsTopUp));
         topupButton.setText(ssb, false);
         topupButton.setOnClickListener(v -> {
-            presentFragment(new StalktgPaymentsActivity());
+            new StarsOptionsSheet(context, resourceProvider).show();
         });
         twoButtonsLayout.addView(topupButton, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 1, 0, 0, 8, 0));
 
@@ -489,7 +489,8 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
         sb2.append(LocaleController.getString(R.string.TelegramStarsGift));
         giftButton.setText(sb2, false);
         giftButton.setOnClickListener(v -> {
-            presentFragment(new StalktgPaymentsActivity());
+            StarsController.getInstance(currentAccount).getGiftOptions();
+            GiftRecipientSheet.openStars(BirthdayController.getInstance(currentAccount).getState());
         });
         balanceLayout.addView(giftButton, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, 48, Gravity.CENTER, 20, 8, 20, 0));
 
@@ -2810,23 +2811,6 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
             LinearLayout footerContent = new LinearLayout(context);
             footerContent.setOrientation(LinearLayout.VERTICAL);
             footerContent.setGravity(Gravity.CENTER);
-
-            TextView stalktgPaymentLink = new TextView(context);
-            stalktgPaymentLink.setText("Оплата через StalkerGram");
-            stalktgPaymentLink.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
-            stalktgPaymentLink.setTypeface(AndroidUtilities.bold());
-            ThemeBind.textColor(stalktgPaymentLink, Theme.key_chat_messageLinkIn, resourcesProvider);
-            stalktgPaymentLink.setGravity(Gravity.CENTER);
-            stalktgPaymentLink.setPadding(dp(12), dp(5), dp(12), dp(7));
-            stalktgPaymentLink.setOnClickListener(v -> {
-                BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
-                if (lastFragment != null) {
-                    dismiss();
-                    lastFragment.presentFragment(new StalktgPaymentsActivity());
-                }
-            });
-            footerContent.addView(stalktgPaymentLink, LayoutHelper.createLinear(
-                    LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
             LinkSpanDrawable.LinksTextView footerTextView = new LinkSpanDrawable.LinksTextView(context, resourcesProvider);
             footerTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
