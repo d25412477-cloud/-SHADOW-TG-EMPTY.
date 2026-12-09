@@ -4,7 +4,8 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.app.AlertDialog;
 import android.content.Context;
-import android.graphics.Typeface;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -20,14 +21,15 @@ import org.telegram.ui.ActionBar.Theme;
 import org.telegram.ui.Components.LayoutHelper;
 
 /**
- * STALKTG Stars catalogue, styled to fit Telegram's native purchase screens.
- * This is a visual/test flow only until a trusted backend and payment provider exist.
+ * STALKTG Stars package selector. Compact Telegram-inspired native layout.
+ * Test catalogue only: it does not process payments or credit a balance.
  */
 public class StalktgStarsPurchaseActivity extends BaseFragment {
     private static final int[] PACKAGES = {50, 100, 250, 500, 1000};
-    // Indicative UAH prices for UI testing only; no payment is processed.
+    // User-approved display prices in UAH. These are STALKTG test prices, not Telegram prices.
     private static final int[] PACKAGE_PRICES_UAH = {50, 100, 250, 500, 1000};
     private final LinearLayout[] packageViews = new LinearLayout[PACKAGES.length];
+    private TextView continueButton;
     private int selectedPackage = 1;
 
     @Override
@@ -43,54 +45,64 @@ public class StalktgStarsPurchaseActivity extends BaseFragment {
 
         ScrollView scroll = new ScrollView(context);
         scroll.setFillViewport(true);
+        scroll.setClipToPadding(false);
         root.addView(scroll, LayoutHelper.createFrame(
-                LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP, 0, 56, 0, 76));
+                LayoutHelper.MATCH_PARENT, LayoutHelper.MATCH_PARENT, Gravity.TOP, 0, 56, 0, 78));
         root.addView(actionBar, LayoutHelper.createFrame(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.TOP));
 
         LinearLayout content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setPadding(dp(16), dp(20), dp(16), dp(24));
+        content.setPadding(dp(16), dp(18), dp(16), dp(18));
         scroll.addView(content, new ScrollView.LayoutParams(
                 ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
 
-        TextView star = text(context, "★", 48, true, Theme.key_windowBackgroundWhiteBlueText);
+        TextView star = text(context, "★", 42, true, Theme.key_windowBackgroundWhiteBlueText);
         star.setGravity(Gravity.CENTER);
         content.addView(star, LayoutHelper.createLinear(
-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 2, 0, 4));
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 4));
 
-        TextView heading = text(context, "Купить Stars", 23, true,
+        TextView heading = text(context, "Купить Stars", 22, true,
                 Theme.key_windowBackgroundWhiteBlackText);
         heading.setGravity(Gravity.CENTER);
         content.addView(heading, LayoutHelper.createLinear(
-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 7));
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 5));
 
         TextView subtitle = text(context,
-                "Выберите количество звёзд для аккаунта STALKTG.",
+                "Выберите количество звёзд",
                 14, false, Theme.key_windowBackgroundWhiteGrayText);
         subtitle.setGravity(Gravity.CENTER);
         content.addView(subtitle, LayoutHelper.createLinear(
-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 8, 0, 8, 22));
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 20));
 
-        TextView section = text(context, "Пакеты Stars", 15, true,
-                Theme.key_windowBackgroundWhiteBlackText);
-        content.addView(section, LayoutHelper.createLinear(
-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 2, 0, 0, 10));
+        LinearLayout list = new LinearLayout(context);
+        list.setOrientation(LinearLayout.VERTICAL);
+        list.setBackground(Theme.createRoundRectDrawable(dp(12),
+                Theme.getColor(Theme.key_windowBackgroundWhite)));
+        content.addView(list, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
         for (int i = 0; i < PACKAGES.length; i++) {
             final int index = i;
             LinearLayout row = new LinearLayout(context);
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.setOrientation(LinearLayout.HORIZONTAL);
-            row.setPadding(dp(16), dp(13), dp(16), dp(13));
+            row.setPadding(dp(14), 0, dp(14), 0);
+            row.setMinimumHeight(dp(58));
 
-            TextView amount = text(context, "★  " + PACKAGES[i] + " Stars", 16, true,
+            TextView starMark = text(context, "★", 20, true,
+                    Theme.key_windowBackgroundWhiteBlueText);
+            starMark.setGravity(Gravity.CENTER);
+            row.addView(starMark, LayoutHelper.createLinear(28, 28, 0, 0, 12, 0));
+
+            TextView amount = text(context, formatAmount(PACKAGES[i]) + " Stars", 16, true,
                     Theme.key_windowBackgroundWhiteBlackText);
-            row.addView(amount, new LinearLayout.LayoutParams(0, LayoutHelper.WRAP_CONTENT, 1));
+            row.addView(amount, new LinearLayout.LayoutParams(0,
+                    LayoutHelper.WRAP_CONTENT, 1));
 
             TextView price = text(context, PACKAGE_PRICES_UAH[i] + " ₴", 15, true,
-                    Theme.key_windowBackgroundWhiteGrayText);
-            row.addView(price, new LinearLayout.LayoutParams(
+                    Theme.key_windowBackgroundWhiteBlackText);
+            row.addView(price, LayoutHelper.createLinear(
                     LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT));
 
             row.setOnClickListener(v -> {
@@ -98,59 +110,81 @@ public class StalktgStarsPurchaseActivity extends BaseFragment {
                 refreshPackages();
             });
             packageViews[i] = row;
-            content.addView(row, LayoutHelper.createLinear(
-                    LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 1));
+            list.addView(row, LayoutHelper.createLinear(
+                    LayoutHelper.MATCH_PARENT, 58));
+            if (i < PACKAGES.length - 1) {
+                View divider = new View(context);
+                divider.setBackgroundColor(Theme.getColor(Theme.key_divider));
+                list.addView(divider, new LinearLayout.LayoutParams(
+                        LayoutHelper.MATCH_PARENT, dp(1)));
+            }
         }
         refreshPackages();
 
-        TextView currency = text(context, "Ориентировочные тестовые цены в украинской гривне (₴ UAH).",
+        TextView currency = text(context,
+                "Цены указаны в украинских гривнах (UAH).",
                 13, false, Theme.key_windowBackgroundWhiteGrayText);
         content.addView(currency, LayoutHelper.createLinear(
-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 2, 13, 2, 0));
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 2, 12, 2, 0));
 
         TextView disclaimer = text(context,
-                "STALKTG Stars — внутренняя валюта приложения, отдельно от официальных Telegram Stars.\n\nТестовые цены: оплата не проводится, звёзды не зачисляются.",
+                "Это тестовые пакеты STALKTG, отдельно от официальных Telegram Stars. Оплата и зачисление пока не выполняются.",
                 12, false, Theme.key_windowBackgroundWhiteGrayText);
         content.addView(disclaimer, LayoutHelper.createLinear(
-                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 2, 8, 2, 0));
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 2, 7, 2, 8));
 
-        TextView continueButton = text(context, "Продолжить", 16, true,
-                Theme.key_windowBackgroundWhiteBlueText);
+        continueButton = text(context, getContinueText(), 16, true,
+                Theme.key_windowBackgroundWhite);
         continueButton.setGravity(Gravity.CENTER);
-        continueButton.setBackground(Theme.createRoundRectDrawable(dp(12),
-                Theme.getColor(Theme.key_windowBackgroundWhite)));
-        continueButton.setOnClickListener(v -> {
-            if (getParentActivity() == null) return;
-            new AlertDialog.Builder(getParentActivity())
-                    .setTitle("Покупка Stars")
-                    .setMessage("Выбрано: " + PACKAGES[selectedPackage] + " STALKTG Stars.\n"
-                            + "Цена: " + PACKAGE_PRICES_UAH[selectedPackage] + " ₴.\n\n"
-                            + "Оплата пока находится в тестовом режиме. Это демонстрационные цены: деньги не списываются, "
-                            + "звёзды на баланс не зачисляются.")
-                    .setPositiveButton("Понятно", null)
-                    .show();
-        });
+        GradientDrawable buttonBackground = new GradientDrawable();
+        buttonBackground.setColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText));
+        buttonBackground.setCornerRadius(dp(10));
+        continueButton.setBackground(buttonBackground);
+        continueButton.setOnClickListener(v -> showTestConfirmation());
         root.addView(continueButton, LayoutHelper.createFrame(
-                LayoutHelper.MATCH_PARENT, 52, Gravity.BOTTOM, 16, 0, 16, 12));
+                LayoutHelper.MATCH_PARENT, 48, Gravity.BOTTOM, 16, 0, 16, 12));
 
         return fragmentView;
+    }
+
+    private String formatAmount(int amount) {
+        return amount >= 1000 ? "1 000" : String.valueOf(amount);
+    }
+
+    private String getContinueText() {
+        return "Продолжить · " + PACKAGE_PRICES_UAH[selectedPackage] + " ₴";
     }
 
     private void refreshPackages() {
         for (int i = 0; i < PACKAGES.length; i++) {
             boolean selected = i == selectedPackage;
-            packageViews[i].setBackground(Theme.createRoundRectDrawable(dp(12),
-                    Theme.getColor(selected
-                            ? Theme.key_windowBackgroundWhiteBlueText
-                            : Theme.key_windowBackgroundWhite)));
-            for (int j = 0; j < packageViews[i].getChildCount(); j++) {
-                TextView child = (TextView) packageViews[i].getChildAt(j);
-                child.setTextColor(Theme.getColor(selected
-                        ? Theme.key_windowBackgroundWhite
-                        : (j == 0 ? Theme.key_windowBackgroundWhiteBlackText
-                                : Theme.key_windowBackgroundWhiteGrayText)));
-            }
+            packageViews[i].setBackground(Theme.createSelectorDrawable(
+                    Theme.getColor(Theme.key_listSelector), 0));
+            TextView amount = (TextView) packageViews[i].getChildAt(1);
+            TextView price = (TextView) packageViews[i].getChildAt(2);
+            amount.setTextColor(Theme.getColor(selected
+                    ? Theme.key_windowBackgroundWhiteBlueText
+                    : Theme.key_windowBackgroundWhiteBlackText));
+            price.setTextColor(Theme.getColor(selected
+                    ? Theme.key_windowBackgroundWhiteBlueText
+                    : Theme.key_windowBackgroundWhiteBlackText));
+            packageViews[i].setSelected(selected);
         }
+        if (continueButton != null) {
+            continueButton.setText(getContinueText());
+        }
+    }
+
+    private void showTestConfirmation() {
+        if (getParentActivity() == null) return;
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("Покупка Stars")
+                .setMessage("Выбрано: " + formatAmount(PACKAGES[selectedPackage])
+                        + " STALKTG Stars.\nЦена: "
+                        + PACKAGE_PRICES_UAH[selectedPackage] + " ₴.\n\n"
+                        + "Тестовый режим: деньги не списываются, Stars не зачисляются.")
+                .setPositiveButton("Понятно", null)
+                .show();
     }
 
     private TextView text(Context context, String value, int size, boolean bold, int colorKey) {
@@ -159,7 +193,8 @@ public class StalktgStarsPurchaseActivity extends BaseFragment {
         view.setTextSize(size);
         view.setTextColor(Theme.getColor(colorKey));
         if (bold) view.setTypeface(AndroidUtilities.bold());
-        view.setLineSpacing(dp(2), 1.0f);
+        view.setGravity(Gravity.CENTER_VERTICAL);
+        view.setLineSpacing(dp(1), 1.0f);
         return view;
     }
 }
