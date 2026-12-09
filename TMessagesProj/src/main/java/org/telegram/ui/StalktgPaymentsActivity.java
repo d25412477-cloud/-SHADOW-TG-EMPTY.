@@ -3,7 +3,6 @@ package org.telegram.ui;
 import static org.telegram.messenger.AndroidUtilities.dp;
 
 import android.content.Context;
-import android.graphics.Typeface;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -105,7 +104,7 @@ public class StalktgPaymentsActivity extends BaseFragment {
                             : Theme.key_windowBackgroundWhiteGrayText);
             tab.setGravity(Gravity.CENTER);
             tab.setBackground(Theme.createRoundRectDrawable(dp(9),
-                    Theme.getColor(i == selectedSection ? Theme.key_actionBarDefault
+                    Theme.getColor(i == selectedSection ? Theme.key_windowBackgroundGray
                             : Theme.key_windowBackgroundWhite)));
             tab.setOnClickListener(v -> {
                 selectedSection = index;
