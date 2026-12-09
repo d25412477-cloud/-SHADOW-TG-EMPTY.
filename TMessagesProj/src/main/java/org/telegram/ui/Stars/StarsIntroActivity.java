@@ -2805,8 +2805,30 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
             actionBar.setTitle(getTitle());
 
             footerView = new FrameLayout(context);
+            footerView.setPadding(0, dp(9), 0, dp(9));
+
+            LinearLayout footerContent = new LinearLayout(context);
+            footerContent.setOrientation(LinearLayout.VERTICAL);
+            footerContent.setGravity(Gravity.CENTER);
+
+            TextView stalktgPaymentLink = new TextView(context);
+            stalktgPaymentLink.setText("Оплата через StalkerGram");
+            stalktgPaymentLink.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 14);
+            stalktgPaymentLink.setTypeface(AndroidUtilities.bold());
+            ThemeBind.textColor(stalktgPaymentLink, Theme.key_chat_messageLinkIn, resourcesProvider);
+            stalktgPaymentLink.setGravity(Gravity.CENTER);
+            stalktgPaymentLink.setPadding(dp(12), dp(5), dp(12), dp(7));
+            stalktgPaymentLink.setOnClickListener(v -> {
+                BaseFragment lastFragment = LaunchActivity.getSafeLastFragment();
+                if (lastFragment != null) {
+                    dismiss();
+                    lastFragment.presentFragment(new StalktgPaymentsActivity());
+                }
+            });
+            footerContent.addView(stalktgPaymentLink, LayoutHelper.createLinear(
+                    LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
             LinkSpanDrawable.LinksTextView footerTextView = new LinkSpanDrawable.LinksTextView(context, resourcesProvider);
-            footerView.setPadding(0, dp(11), 0, dp(11));
             footerTextView.setTextSize(TypedValue.COMPLEX_UNIT_DIP, 12);
             ThemeBind.textColor(footerTextView, Theme.key_windowBackgroundWhiteGrayText4, resourcesProvider);
             ThemeBind.linkTextColor(footerTextView, Theme.key_chat_messageLinkIn, resourcesProvider);
@@ -2815,7 +2837,10 @@ public class StarsIntroActivity extends GradientHeaderActivity implements Notifi
             }));
             footerTextView.setGravity(Gravity.CENTER);
             footerTextView.setMaxWidth(HintView2.cutInFancyHalf(footerTextView.getText(), footerTextView.getPaint()));
-            footerView.addView(footerTextView, LayoutHelper.createFrame(LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT, Gravity.CENTER));
+            footerContent.addView(footerTextView, LayoutHelper.createLinear(
+                    LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT));
+            footerView.addView(footerContent, LayoutHelper.createFrame(
+                    LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER));
             ThemeBind.backgroundColor(footerView, Theme.key_dialogBackground, resourcesProvider);
 
             fireworksOverlay = new FireworksOverlay(getContext());
