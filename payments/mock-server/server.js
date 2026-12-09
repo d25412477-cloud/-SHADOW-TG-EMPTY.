@@ -1,6 +1,20 @@
 import http from "node:http";
 import { randomUUID } from "node:crypto";
 
+const html = (res, status, body) => {
+  res.writeHead(status, {
+    "content-type": "text/html; charset=utf-8",
+    "cache-control": "no-store",
+    "x-content-type-options": "nosniff",
+    "content-security-policy": "default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; form-action 'none'"
+  });
+  res.end(body);
+};
+
+const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+}[char]));
+
 const json = (res, status, body) => {
   res.writeHead(status, {
     "content-type": "application/json; charset=utf-8",
@@ -34,6 +48,52 @@ export function createPaymentServer({
       const url = new URL(req.url ?? "/", "http://127.0.0.1");
       if (req.method === "GET" && url.pathname === "/health") {
         return json(res, 200, { ok: true, mode: "SANDBOX_ONLY" });
+      }
+
+      const checkoutMatch = url.pathname.match(/^\\/checkout\\/([0-9a-f-]+)$/i);
+      if (req.method === "GET" && checkoutMatch) {
+        const order = orders.get(checkoutMatch[1]);
+        if (!order) return html(res, 404, "<!doctype html><title>Заказ не найден</title><h1>Заказ не найден</h1>");
+        const amount = (order.amountKopecks / 100).toFixed(2);
+        const safeId = escapeHtml(order.orderId);
+        const safeTitle = escapeHtml(products.get(order.productId)?.title ?? order.productId);
+        const status = order.status === "paid" ? "ТЕСТ УСПЕШНО СИМУЛИРОВАН" : "ОЖИДАЕТ ТЕСТОВОГО ПОДТВЕРЖДЕНИЯ";
+        return html(res, 200, `<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>StalkerGram Checkout — TEST</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101512;color:#eef3ee;font:16px system-ui,sans-serif;display:grid;min-height:100vh;place-items:center;padding:20px}
+main{width:min(100%,420px);background:#1b241e;border:1px solid #39483d;border-radius:22px;padding:24px}
+.mark{color:#b7d6a2;font-weight:800;letter-spacing:2px}.test{display:inline-block;background:#5b4920;color:#ffe6a3;padding:6px 10px;border-radius:7px;font-size:12px;font-weight:800}
+h1{font-size:25px;margin:18px 0 8px}.muted{color:#aab8ad}.line{display:flex;justify-content:space-between;gap:12px;padding:14px 0;border-bottom:1px solid #39483d}
+.total{font-size:25px;font-weight:800}.notice{background:#2b352d;padding:12px;border-radius:10px;color:#d6e2d7;font-size:13px;line-height:1.45;margin:18px 0}
+button{width:100%;border:0;border-radius:12px;padding:15px;background:#a9ca8d;color:#142015;font-size:16px;font-weight:800}
+button:disabled{opacity:.55}#result{margin-top:14px;color:#cce6bd}
+</style>
+<main><div class="mark">☢ STALKERGRAM</div><p class="test">TEST CHECKOUT · НЕ НАСТОЯЩАЯ ОПЛАТА</p>
+<h1>Подтверждение заказа</h1><p class="muted">Тестовая страница покупки</p>
+<div class="line"><span>Товар</span><strong>${safeTitle}</strong></div>
+<div class="line"><span>Количество</span><strong>${order.quantity}</strong></div>
+<div class="line"><span>Номер заказа</span><strong>${safeId.slice(0,8)}</strong></div>
+<div class="line"><span>К оплате</span><strong class="total">${amount} ₴</strong></div>
+<div class="notice">Это демонстрация. Деньги не списываются, банковские данные не запрашиваются. Подтверждение изменит только тестовый статус заказа.</div>
+<p id="status" class="muted">${status}</p>
+<button id="confirm" ${order.status === "paid" ? "disabled" : ""}>Имитировать оплату (TEST)</button>
+<div id="result" role="status"></div></main>
+<script>
+const id=${JSON.stringify(order.orderId)};
+document.getElementById("confirm").addEventListener("click",async()=>{
+ const button=document.getElementById("confirm"), result=document.getElementById("result");
+ button.disabled=true; result.textContent="Проверяем тестовый заказ…";
+ try{
+  const response=await fetch("/v1/stalktg/dev/mock-confirm/"+encodeURIComponent(id),{method:"POST",headers:{"x-sandbox-confirm":"local-test-only"}});
+  const data=await response.json();
+  if(!response.ok) throw new Error(data.error||"Не удалось подтвердить");
+  document.getElementById("status").textContent="ТЕСТ УСПЕШНО СИМУЛИРОВАН";
+  result.textContent="Готово. Реального списания не было.";
+ }catch(error){result.textContent=error.message;button.disabled=false;}
+});
+</script></html>`);
       }
 
       const isDevConfirm = req.method === "POST" &&
@@ -81,7 +141,7 @@ export function createPaymentServer({
         };
         orders.set(order.orderId, order);
         idempotency.set(idKey, order);
-        return json(res, 201, { order, checkoutUrl: null,
+        return json(res, 201, { order, checkoutUrl: `/checkout/${order.orderId}`,
           notice: "TEST ORDER ONLY — no money is charged." });
       }
 
