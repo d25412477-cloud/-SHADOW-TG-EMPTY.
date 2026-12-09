@@ -50,7 +50,7 @@ export function createPaymentServer({
         return json(res, 200, { ok: true, mode: "SANDBOX_ONLY" });
       }
 
-      const checkoutMatch = url.pathname.match(/^\\/checkout\\/([0-9a-f-]+)$/i);
+      const checkoutMatch = url.pathname.startsWith("/checkout/") ? { 1: url.pathname.slice("/checkout/".length) } : null;
       if (req.method === "GET" && checkoutMatch) {
         const order = orders.get(checkoutMatch[1]);
         if (!order) return html(res, 404, "<!doctype html><title>Заказ не найден</title><h1>Заказ не найден</h1>");
