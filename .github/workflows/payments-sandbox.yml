@@ -1,0 +1,31 @@
+name: Test StalkerGram payment sandbox
+
+on:
+  push:
+    branches:
+      - feature/stalktg-stars-prototype
+    paths:
+      - "payments/mock-server/**"
+      - ".github/workflows/payments-sandbox.yml"
+  pull_request:
+    paths:
+      - "payments/mock-server/**"
+      - ".github/workflows/payments-sandbox.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-sandbox:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run sandbox API tests
+        working-directory: payments/mock-server
+        run: npm test
