@@ -5,6 +5,7 @@ import static org.telegram.messenger.AndroidUtilities.dp;
 import android.content.Context;
 import android.view.Gravity;
 import android.view.View;
+import android.widget.AlertDialog;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -19,13 +20,17 @@ import org.telegram.ui.Components.LayoutHelper;
 
 /**
  * StalkerGram's own catalogue prototype.
- * Display and navigation only: no payment is taken and no balance is credited.
+ * Test-only checkout: no real payment provider or money movement.
  */
 public class StalktgPaymentsActivity extends BaseFragment {
     private LinearLayout content;
     private LinearLayout tabs;
+    private TextView balanceView;
     private int selectedSection = 0;
+    private long demoStarsBalance = 0;
     private final String[] sectionNames = {"Stars", "Premium", "Gifts"};
+    private final int[] starAmounts = {50, 100, 250, 500, 1000};
+    private final int[] starPrices = {50, 100, 250, 500, 1000};
 
     @Override
     public View createView(Context context) {
@@ -65,17 +70,17 @@ public class StalktgPaymentsActivity extends BaseFragment {
         panel.setBackground(Theme.createRoundRectDrawable(dp(16),
                 Theme.getColor(Theme.key_windowBackgroundWhite)));
 
-        TextView caption = text(context, "ВАШ БАЛАНС STALKERGRAM", 12, true,
+        TextView caption = text(context, "ТЕСТОВЫЙ БАЛАНС STALKERGRAM", 12, true,
                 Theme.key_windowBackgroundWhiteGrayText);
         panel.addView(caption, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
 
-        TextView balance = text(context, "0 ₴", 30, true,
+        balanceView = text(context, "0 Stars", 30, true,
                 Theme.key_windowBackgroundWhiteBlackText);
-        panel.addView(balance, LayoutHelper.createLinear(
+        panel.addView(balanceView, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 5, 0, 2));
 
-        TextView note = text(context, "Внутренний баланс приложения · UAH",
+        TextView note = text(context, "Демонстрационные внутренние Stars · не Telegram Stars",
                 13, false, Theme.key_windowBackgroundWhiteGrayText2);
         panel.addView(note, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
@@ -129,7 +134,6 @@ public class StalktgPaymentsActivity extends BaseFragment {
     }
 
     private void renderSection(Context context) {
-        // Keep the balance and tabs; replace only the catalogue content.
         while (content.getChildCount() > 2) {
             content.removeViewAt(2);
         }
@@ -143,11 +147,11 @@ public class StalktgPaymentsActivity extends BaseFragment {
             items = new String[]{"50 Stars", "100 Stars", "250 Stars", "500 Stars", "1000 Stars"};
         } else if (selectedSection == 1) {
             title = "Premium StalkerGram";
-            description = "Отдельные возможности и оформление внутри StalkerGram. Не активирует Telegram Premium.";
+            description = "Отдельные возможности внутри StalkerGram. Не активирует Telegram Premium.";
             items = new String[]{"1 месяц", "3 месяца", "6 месяцев", "12 месяцев"};
         } else {
             title = "Подарки";
-            description = "Каталог подарков, которые можно будет отправлять другим пользователям StalkerGram.";
+            description = "Каталог подарков StalkerGram. Покупка пока отключена в тестовой версии.";
             items = new String[]{"Обычные подарки", "Редкие подарки", "Особые подарки"};
         }
 
@@ -162,14 +166,15 @@ public class StalktgPaymentsActivity extends BaseFragment {
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 14));
 
         for (int i = 0; i < items.length; i++) {
-            String price = selectedSection == 0
-                    ? new String[]{"50 ₴", "100 ₴", "250 ₴", "500 ₴", "1000 ₴"}[i]
-                    : "Цена будет добавлена";
-            addCatalogueRow(context, items[i], price);
+            if (selectedSection == 0) {
+                addCatalogueRow(context, items[i], starPrices[i] + " ₴", i);
+            } else {
+                addCatalogueRow(context, items[i], "Скоро", -1);
+            }
         }
 
         TextView status = text(context,
-                "ПРЕДПРОСМОТР МАКЕТА\nЦены, пополнение баланса и покупки появятся после настройки собственного сервера и безопасной оплаты.",
+                "ТЕСТОВЫЙ РЕЖИМ\nКнопка покупки только имитирует подтверждение. Деньги не списываются, банковские данные не вводятся.",
                 12, true, Theme.key_windowBackgroundWhiteGrayText);
         LinearLayout statusPanel = panel(context);
         statusPanel.addView(status, LayoutHelper.createLinear(
@@ -178,7 +183,7 @@ public class StalktgPaymentsActivity extends BaseFragment {
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 8, 0, 0));
     }
 
-    private void addCatalogueRow(Context context, String name, String priceText) {
+    private void addCatalogueRow(Context context, String name, String priceText, int starIndex) {
         LinearLayout row = panel(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -187,14 +192,45 @@ public class StalktgPaymentsActivity extends BaseFragment {
                 Theme.key_windowBackgroundWhiteBlackText);
         row.addView(nameView, new LinearLayout.LayoutParams(0, dp(48), 1));
 
-        TextView price = text(context, priceText, 12, false,
+        TextView price = text(context, priceText, 13, true,
                 Theme.key_windowBackgroundWhiteGrayText);
         price.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
         row.addView(price, LayoutHelper.createLinear(
                 LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT));
 
+        if (starIndex >= 0) {
+            TextView buy = text(context, "Купить", 13, true,
+                    Theme.key_windowBackgroundWhiteBlueText);
+            buy.setGravity(Gravity.CENTER);
+            buy.setPadding(dp(12), 0, dp(4), 0);
+            buy.setOnClickListener(v -> showTestCheckout(context, starIndex));
+            row.addView(buy, LayoutHelper.createLinear(
+                    LayoutHelper.WRAP_CONTENT, LayoutHelper.MATCH_PARENT));
+        }
+
         content.addView(row, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 8));
+    }
+
+    private void showTestCheckout(Context context, int index) {
+        int amount = starAmounts[index];
+        int price = starPrices[index];
+        new AlertDialog.Builder(context)
+                .setTitle("Заказ StalkerGram · TEST")
+                .setMessage("Пакет: " + amount + " Stars\nСумма: " + price + " ₴\n\nЭто тестовая покупка. Реального списания денег не будет. Официальные Telegram Stars не начисляются.")
+                .setNegativeButton("Отмена", null)
+                .setPositiveButton("Имитировать оплату", (dialog, which) -> {
+                    demoStarsBalance += amount;
+                    if (balanceView != null) {
+                        balanceView.setText(demoStarsBalance + " Stars · TEST");
+                    }
+                    new AlertDialog.Builder(context)
+                            .setTitle("Тест пройден")
+                            .setMessage("Заказ #" + amount + "-" + price + " подтверждён только в демонстрации. Деньги не списывались.")
+                            .setPositiveButton("Готово", null)
+                            .show();
+                })
+                .show();
     }
 
     private LinearLayout panel(Context context) {
