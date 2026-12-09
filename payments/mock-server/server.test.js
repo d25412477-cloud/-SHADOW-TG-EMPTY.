@@ -41,7 +41,14 @@ test("order uses server price and idempotency prevents duplicates", async () => 
     assert.equal(first.status, 201);
     assert.equal(firstBody.order.amountKopecks, 2000);
     assert.equal(firstBody.order.status, "pending_payment");
-    assert.equal(firstBody.checkoutUrl, null);
+    assert.equal(firstBody.checkoutUrl, `/checkout/${firstBody.order.orderId}`);
+    const checkout = await fetch(base + firstBody.checkoutUrl);
+    const checkoutHtml = await checkout.text();
+    assert.equal(checkout.status, 200);
+    assert.match(checkoutHtml, /TEST CHECKOUT/);
+    assert.match(checkoutHtml, /НЕ НАСТОЯЩАЯ ОПЛАТА/);
+    assert.match(checkoutHtml, /20\.00 ₴/);
+    assert.match(checkoutHtml, /Имитировать оплату/);
 
     const second = await fetch(base + "/v1/stalktg/orders", {
       method: "POST", headers: { ...auth, "content-type": "application/json" },
