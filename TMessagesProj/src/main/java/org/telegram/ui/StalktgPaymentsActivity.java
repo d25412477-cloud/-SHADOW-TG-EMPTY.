@@ -127,7 +127,7 @@ public class StalktgPaymentsActivity extends BaseFragment {
         if (selectedSection == 0) {
             title = "Пакеты Stars";
             description = "Внутренние Stars StalkerGram. Они не являются официальными Telegram Stars.";
-            items = new String[]{"Небольшой пакет", "Средний пакет", "Большой пакет", "Максимальный пакет"};
+            items = new String[]{"50 Stars", "100 Stars", "250 Stars", "500 Stars", "1000 Stars"};
         } else if (selectedSection == 1) {
             title = "Premium StalkerGram";
             description = "Отдельные возможности и оформление внутри StalkerGram. Не активирует Telegram Premium.";
@@ -148,8 +148,11 @@ public class StalktgPaymentsActivity extends BaseFragment {
         content.addView(subtitle, LayoutHelper.createLinear(
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 0, 0, 14));
 
-        for (String item : items) {
-            addCatalogueRow(context, item);
+        for (int i = 0; i < items.length; i++) {
+            String price = selectedSection == 0
+                    ? new String[]{"50 ₴", "100 ₴", "250 ₴", "500 ₴", "1000 ₴"}[i]
+                    : "Цена будет добавлена";
+            addCatalogueRow(context, items[i], price);
         }
 
         TextView status = text(context,
@@ -162,7 +165,7 @@ public class StalktgPaymentsActivity extends BaseFragment {
                 LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 8, 0, 0));
     }
 
-    private void addCatalogueRow(Context context, String name) {
+    private void addCatalogueRow(Context context, String name, String priceText) {
         LinearLayout row = panel(context);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
@@ -171,7 +174,7 @@ public class StalktgPaymentsActivity extends BaseFragment {
                 Theme.key_windowBackgroundWhiteBlackText);
         row.addView(nameView, new LinearLayout.LayoutParams(0, dp(48), 1));
 
-        TextView price = text(context, "Цена не задана", 12, false,
+        TextView price = text(context, priceText, 12, false,
                 Theme.key_windowBackgroundWhiteGrayText);
         price.setGravity(Gravity.CENTER_VERTICAL | Gravity.RIGHT);
         row.addView(price, LayoutHelper.createLinear(
