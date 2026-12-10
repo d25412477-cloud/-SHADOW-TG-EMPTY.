@@ -7,6 +7,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.app.AlertDialog;
 import android.widget.FrameLayout;
+import android.widget.CheckBox;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
@@ -249,23 +250,126 @@ public class StalktgPaymentsActivity extends BaseFragment implements Notificatio
     }
 
     private void showTestCheckout(Context context, long amount, String price) {
-        new AlertDialog.Builder(context)
-                .setTitle("Заказ StalkerGram · TEST")
-                .setMessage("Пакет: " + amount + " Stars\nЦена из каталога Telegram: " + price
-                        + "\n\nЭто только тестовый макет. Деньги не списываются, официальные Telegram Stars не начисляются.")
-                .setNegativeButton("Отмена", null)
-                .setPositiveButton("Имитировать оплату", (dialog, which) -> {
-                    demoStarsBalance += amount;
-                    if (balanceView != null) {
-                        balanceView.setText(demoStarsBalance + " Stars · TEST");
-                    }
-                    new AlertDialog.Builder(context)
-                            .setTitle("Тест пройден")
-                            .setMessage("Тестовый сценарий подтверждён. Реального платежа и начисления Telegram Stars не было.")
-                            .setPositiveButton("Готово", null)
-                            .show();
-                })
-                .show();
+        LinearLayout page = new LinearLayout(context);
+        page.setOrientation(LinearLayout.VERTICAL);
+        page.setPadding(dp(18), dp(18), dp(18), dp(18));
+        page.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhite));
+
+        TextView heading = text(context, "Оплата", 22, true,
+                Theme.key_windowBackgroundWhiteBlackText);
+        page.addView(heading, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, dp(42)));
+
+        LinearLayout product = new LinearLayout(context);
+        product.setOrientation(LinearLayout.HORIZONTAL);
+        product.setGravity(Gravity.CENTER_VERTICAL);
+        product.setPadding(0, dp(12), 0, dp(12));
+
+        TextView icon = new TextView(context);
+        icon.setText("☢");
+        icon.setTextSize(36);
+        icon.setGravity(Gravity.CENTER);
+        icon.setTextColor(0xFFFFD34E);
+        icon.setBackground(Theme.createRoundRectDrawable(dp(12), 0xFF20251D));
+        product.addView(icon, LayoutHelper.createLinear(dp(76), dp(76)));
+
+        LinearLayout details = new LinearLayout(context);
+        details.setOrientation(LinearLayout.VERTICAL);
+        details.setPadding(dp(14), 0, 0, 0);
+        TextView productName = text(context, "Поповнення балансу StalkerGram", 16, true,
+                Theme.key_windowBackgroundWhiteBlackText);
+        details.addView(productName, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        TextView productAmount = text(context, amount + " внутрішніх Stars", 14, false,
+                Theme.key_windowBackgroundWhiteGrayText);
+        details.addView(productAmount, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 5, 0, 0));
+        TextView botName = text(context, "StalkerGram Bot · TEST", 13, false,
+                Theme.key_windowBackgroundWhiteGrayText2);
+        details.addView(botName, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 10, 0, 0));
+        product.addView(details, new LinearLayout.LayoutParams(0,
+                LayoutHelper.WRAP_CONTENT, 1));
+        page.addView(product, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        View separator = new View(context);
+        separator.setBackgroundColor(0xFFE7E7E7);
+        page.addView(separator, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, dp(1), 0, 6, 0, 8));
+
+        LinearLayout itemLine = new LinearLayout(context);
+        itemLine.setGravity(Gravity.CENTER_VERTICAL);
+        TextView itemLabel = text(context, amount + " Stars StalkerGram", 15, false,
+                Theme.key_windowBackgroundWhiteGrayText);
+        itemLine.addView(itemLabel, new LinearLayout.LayoutParams(0,
+                dp(42), 1));
+        TextView itemPrice = text(context, price, 15, false,
+                Theme.key_windowBackgroundWhiteGrayText);
+        itemLine.addView(itemPrice, LayoutHelper.createLinear(
+                LayoutHelper.WRAP_CONTENT, dp(42)));
+        page.addView(itemLine, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        LinearLayout totalLine = new LinearLayout(context);
+        totalLine.setGravity(Gravity.CENTER_VERTICAL);
+        TextView totalLabel = text(context, "Усього", 16, true,
+                Theme.key_windowBackgroundWhiteBlackText);
+        totalLine.addView(totalLabel, new LinearLayout.LayoutParams(0,
+                dp(46), 1));
+        TextView totalPrice = text(context, price, 16, true,
+                Theme.key_windowBackgroundWhiteBlackText);
+        totalLine.addView(totalPrice, LayoutHelper.createLinear(
+                LayoutHelper.WRAP_CONTENT, dp(46)));
+        page.addView(totalLine, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        TextView testNotice = text(context,
+                "ТЕСТОВА ОПЛАТА. Реальные деньги не списываются. Stars начисляются только на демонстрационный баланс StalkerGram, не в Telegram.",
+                12, true, Theme.key_windowBackgroundWhiteGrayText);
+        testNotice.setPadding(0, dp(12), 0, dp(12));
+        page.addView(testNotice, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+
+        CheckBox terms = new CheckBox(context);
+        terms.setText("Я принимаю Условия использования StalkerGram.");
+        terms.setTextSize(14);
+        page.addView(terms, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, 0, 4, 0, 12));
+
+        TextView pay = text(context, "ОПЛАТИТЬ · TEST", 16, true,
+                Theme.key_windowBackgroundWhiteGrayText);
+        pay.setGravity(Gravity.CENTER);
+        pay.setPadding(0, dp(13), 0, dp(13));
+        pay.setBackground(Theme.createRoundRectDrawable(dp(5), 0xFF9AA0A6));
+        pay.setEnabled(false);
+
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setView(page)
+                .setNegativeButton("Назад", null)
+                .create();
+        terms.setOnCheckedChangeListener((buttonView, checked) -> {
+            pay.setEnabled(checked);
+            pay.setTextColor(checked ? 0xFFFFFFFF : 0xFFECEFF1);
+            pay.setBackground(Theme.createRoundRectDrawable(dp(5),
+                    checked ? 0xFF4E9B63 : 0xFF9AA0A6));
+        });
+        pay.setOnClickListener(v -> {
+            if (!terms.isChecked()) return;
+            demoStarsBalance += amount;
+            if (balanceView != null) {
+                balanceView.setText(demoStarsBalance + " Stars · TEST");
+            }
+            dialog.dismiss();
+            new AlertDialog.Builder(context)
+                    .setTitle("Тестовый заказ подтверждён")
+                    .setMessage(amount + " внутренних Stars StalkerGram добавлено в демонстрационный баланс. Реального платежа не было.")
+                    .setPositiveButton("Готово", null)
+                    .show();
+        });
+        page.addView(pay, LayoutHelper.createLinear(
+                LayoutHelper.MATCH_PARENT, dp(52), 0, 8, 0, 0));
+        dialog.show();
     }
 
     private LinearLayout panel(Context context) {
