@@ -344,8 +344,16 @@ public class StalktgPaymentsActivity extends BaseFragment implements Notificatio
         pay.setBackground(Theme.createRoundRectDrawable(dp(5), 0xFF9AA0A6));
         pay.setEnabled(false);
 
+        // Keep the checkout content scrollable on smaller phone screens so
+        // the TEST payment button is reachable below the terms checkbox.
+        ScrollView checkoutScroll = new ScrollView(context);
+        checkoutScroll.setFillViewport(false);
+        checkoutScroll.setClipToPadding(false);
+        checkoutScroll.addView(page, new ScrollView.LayoutParams(
+                ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+
         AlertDialog dialog = new AlertDialog.Builder(context)
-                .setView(page)
+                .setView(checkoutScroll)
                 .setNegativeButton("Назад", null)
                 .create();
         terms.setOnCheckedChangeListener((buttonView, checked) -> {
